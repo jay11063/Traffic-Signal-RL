@@ -548,6 +548,8 @@ Under disruption, current-observation Q-learning reduced p95 wait from
 
 #### Detector saturation on held-out scenarios
 
+For the incident plots, we selected the lowest held-out scenario seed (3000) and the lowest RL training seed (0). The window spans 120 seconds before the east-approach disruption through 180 seconds after it ends.
+
 An approach was saturated when its post-step queue observation reached K.
 Each rate includes the full episode through the drain period. For each
 policy, counts were pooled across the 20 test scenarios. The overall rate
