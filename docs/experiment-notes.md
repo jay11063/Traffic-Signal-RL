@@ -397,6 +397,35 @@ East-approach capacity fell to 52.2% of nominal capacity from 528 s to
 
 ![NS and EW departures per five seconds with signal timing](../results/experiments/k7/test/incident_departures_phase.png)
 
+### Departure history window sensitivity
+
+The original six-interval window spans 30 s. The fixed-time baseline takes 65 s (13 decisions) to complete a steady cycle. An axis needs two full-green departure counts in the window to have a valid trend. To test whether a longer window addresses missing observations, both 20 intervals (100 s) and 26 intervals (130 s) were trained from scratch at each cap. Each of the 18 runs used the original 2,000 episodes, exploration schedule and training seeds (0–2). The six-interval reference uses the saved policies. All comparisons use the final greedy policies on the same paired scenarios.
+
+| K | Window (intervals) | Validation normal (s) | Validation disrupted (s) | Test normal (s) | Test disrupted (s) | Test incident trends unavailable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 6 | 107.79 | 140.31 | 99.28 | 108.24 | 27.8% |
+| 3 | 20 | 37.19 | 64.50 | 32.76 | 50.70 | 0.0% |
+| 3 | 26 | 31.59 | 62.19 | 34.07 | 49.39 | 0.0% |
+| 7, 14 | 6 | 15.72 | 39.82 | 15.42 | 28.05 | 33.0% |
+| 7, 14 | 20 | 18.99 | 47.23 | 18.22 | 33.51 | 0.0% |
+| 7, 14 | 26 | 21.48 | 48.82 | 20.99 | 33.40 | 0.0% |
+
+Waiting times average episode means over 10 validation or 20 test scenarios per condition and then over three training seeds. Every episode cleared its queues. The last column pools one trend per axis at each decision starting inside the disruption, for 7,368 axis observations per cap and window. At K = 7, the six-interval policy produced 2,430 unavailable trends. Both longer windows reduced this count to zero. K = 7 and K = 14 again produced byte-identical Q-tables for each matched window and training seed. [Per-seed results and incident counts](../results/sensitivity/history_windows.csv).
+
+At K = 3, increasing the window to 26 cut the disrupted test mean from 108.24 s to 49.39 s, still above 37.58 s for current-observation Q-learning and 22.75 s for FixedTime. At K = 7 and 14, the six-interval policy had the lowest mean wait of the three windows in both conditions, even though its trend was sometimes unavailable. The window changes both availability and the time span between the counts being compared. This explains why the experiment can identify a window-length effect without isolating missing values as its cause.
+
+### RuleBased threshold sensitivity
+
+The original threshold search stopped at five, its best candidate at K = 7. A follow-up search covered integer thresholds 1 through 2K at each cap. Each cap used the threshold with the lowest mean wait on **normal validation** seeds 100–109 for both test conditions. This uses the original selection objective. The test seeds had already been inspected in the main comparison.
+
+| K | Selected threshold | Normal validation (s) | Test normal, 5 → selected (s) | Test disrupted, 5 → selected (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 5 | 12.03 | 11.86 → 11.86 | 20.08 → 20.08 |
+| 7 | 8 | 11.90 | 12.70 → 11.91 | 21.24 → 19.28 |
+| 14 | 11 | 12.06 | 12.64 → 12.28 | 20.15 → 19.42 |
+
+At threshold five the controller requested switches on 18.2%, 21.5% and 21.5% of normal test decisions at K = 3, 7 and 14. These rates pool all decisions, including those with only one legal action. K = 3 had the lowest disrupted test mean under the shared threshold. With cap-specific thresholds, K = 7 had the lowest disrupted test mean. At K = 7, threshold nine minimized disrupted validation wait (29.01 s), while the normal-validation objective selected eight. [Threshold sweep and switch counts](../results/sensitivity/rule_thresholds.csv).
+
 ## Reproducing the experiments
 
 From the repository root, follow the [Quick start](../README.md#quick-start) to install the dependencies and run the saved policies. The following commands reproduce the K = 7 training runs, validation, and analyses.
@@ -412,6 +441,24 @@ python -m src.plot_k7_results
 ```
 
 Training writes Q-tables and curves to `results/` and `results/history/` at K = 7. At K = 3 or 14, training uses the `current/` and `history/` subfolders under `results/k3/` or `results/k14/`. Evaluation writes to `results/experiments/k<K>/<split>/`. Run `python -m src.plot_learning_curve` to plot the default learning curves or `python -m src.test` to evaluate the saved current-observation policy from training seed 0 on normal validation scenario 100.
+
+Run the follow-up comparisons from the same repository root. The rule sweep writes validation and test summaries. The history comparison reuses the six-interval policies and trains the longer-window policies from scratch.
+
+```sh
+python -m experiments.rule_thresholds
+python -m experiments.history_windows
+```
+
+### Source map
+
+| Task | Modules in `src/` | Purpose |
+| --- | --- | --- |
+| Simulation | [`config.py`](../src/config.py), [`scenario.py`](../src/scenario.py), [`env.py`](../src/env.py) | Set caps and timings, generate paired arrivals and disruptions, and advance the intersection. |
+| Controllers | [`controllers.py`](../src/controllers.py), [`q_learning.py`](../src/q_learning.py), [`history.py`](../src/history.py) | Run baselines and episodes, train or apply a tabular policy, and compute departure trends. |
+| Experiments | [`train.py`](../src/train.py), [`run_experiments.py`](../src/run_experiments.py), [`summarize_test.py`](../src/summarize_test.py) | Train policies, replay them on a split, and aggregate the episode metrics. |
+| Diagnostics | [`check_bins.py`](../src/check_bins.py), [`check_disruption.py`](../src/check_disruption.py), [`check_history.py`](../src/check_history.py), [`DeltaW.py`](../src/DeltaW.py), [`test.py`](../src/test.py) | Inspect state bins, verify disruption and trend logic, measure reward increments, and replay one saved policy. |
+| Analysis and figures | [`analyze_saturation.py`](../src/analyze_saturation.py), [`plot_bin_counts.py`](../src/plot_bin_counts.py), [`plot_learning_curve.py`](../src/plot_learning_curve.py), [`plot_k7_results.py`](../src/plot_k7_results.py) | Measure detector saturation and plot bin occupancy, learning curves and K = 7 test results. |
+| Package | [`__init__.py`](../src/__init__.py) | Marks src as a Python package for module commands. |
 
 ### Running a single baseline comparison
 
@@ -454,6 +501,12 @@ for condition, scenario in (("normal", normal), ("disrupted", disrupted)):
 ### Simulator checks
 
 Manual checks during development covered vehicle conservation, accumulated waiting, observation clipping, repeated-run reproducibility, and fractional service at capacities of 1.0, 0.5 and 0.25 vehicle/s. One-second checks covered green-time constraints and departures during red and clearance.
+
+### Limitations for the report
+
+The main comparison applies the threshold selected at K = 7 to all three caps. The maximum observed queue difference between axes is 2K (6, 14 and 28 vehicles). A five-vehicle gap therefore triggers different switching behavior as K changes. The cross-cap RuleBased results combine detector range and threshold effects.
+
+The history-window and threshold comparisons were motivated by the original test results and reuse those seeds. Treat them as follow-up sensitivity analyses. A fresh scenario set would be needed to confirm a revised default.
 
 ### Model scope
 

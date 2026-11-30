@@ -19,11 +19,15 @@ Each controller can hold the current green or request a switch between the north
 
 ## Key results
 
-**RuleBased had the lowest mean wait at all three detector caps (K = 3, 7, 14), under both normal and disrupted traffic.** At K = 7 under disruption, mean wait was 21.24 s for RuleBased, 22.11 s for current-observation Q-learning, 22.75 s for FixedTime and 28.05 s for history-augmented Q-learning.
+**RuleBased had the lowest mean wait in both normal and disrupted traffic in the original comparison.** At K = 7 under disruption, mean wait was 21.24 s for RuleBased, 22.11 s for current-observation Q-learning, 22.75 s for FixedTime and 28.05 s for history-augmented Q-learning (six intervals).
+
+The three detector caps produced **two distinct queue encodings for Q-learning**. At K = 7 and 14, all counts of five or more share one bin, and all six matched Q-tables were byte-identical. RuleBased uses clipped counts directly. Its threshold of five was chosen at K = 7 and reused at K = 3 and 14, so its cross-cap differences also reflect how that threshold interacts with the cap.
 
 ![Mean and 95th-percentile waiting times for all four controllers in normal and disrupted traffic at K = 7](results/experiments/k7/test/wait_comparison.png)
 
 Bars average 20 held-out scenarios per condition. The p95 panel averages each episode’s 95th-percentile wait. Each dot represents one Q-learning training seed.
+
+In a [history-window follow-up](docs/experiment-notes.md#departure-history-window-sensitivity), longer windows made both trends available throughout the sampled incidents. Mean wait improved at K = 3 and increased at K = 7 and 14.
 
 ## Quick start
 
