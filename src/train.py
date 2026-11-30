@@ -1,5 +1,6 @@
 import numpy as np
 import csv
+from dataclasses import replace
 from pathlib import Path
 from statistics import mean
 import argparse
@@ -61,8 +62,13 @@ def main(
     learning_rate=0.10,
     use_history=False,
     k=7,
+    history_length=None,
 ):
     cfg = config_for_k(k)
+    if history_length is not None:
+        if not use_history or history_length < 2:
+            raise ValueError("A history window requires a history agent and at least two intervals")
+        cfg = replace(cfg, history_length=history_length)
     env = IntersectionEnv(cfg)
     agent_options = dict(
         learning_rate=learning_rate,
