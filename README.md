@@ -24,7 +24,10 @@ Baseline tuning and matched validation are complete at K = 7. All four
 controllers have also been evaluated at K = 3, 7, and 14 on 20 paired
 held-out scenarios (seeds 3000–3019). Each Q-learning variant used three
 training seeds and 2,000 episodes per seed. All vehicles completed their
-trips in all 960 evaluation runs. History-augmented results are in `results/history/`.
+trips in all 960 evaluation runs. K = 7 training outputs are in `results/` for current-observation Q-learning
+and `results/history/` for history Q-learning. K = 3 and K = 14 training
+outputs are in `results/k3/` and `results/k14/`. Held-out results for
+each detector range are in `results/experiments/k<K>/test/`.
 
 Graphical visualization of the intersection is planned.
 
@@ -430,8 +433,22 @@ a separate seed for the agent's action selection.
 Run the following commands from the project root:
 
 ```powershell
+# Train current-observation Q-learning at the default K=7.
 python -m src.train
+
+# Run the project tests.
 python -m src.test
+
+# Train history Q-learning at K=3. Omit --history to train the current-observation variant.
+python -m src.train --k 3 --history
+
+# Evaluate saved policies on validation or held-out test scenarios.
+python -m src.run_experiments validation --k 7
+python -m src.run_experiments test --k 7
+
+# Generate the held-out test summary and the K=7 figures.
+python -m src.summarize_test --k 7 --output results/experiments/k7/test/summary.md
+python -m src.plot_k7_results
 ```
 
 Each variant trains for 2,000 episodes per agent seed (0, 1, and 2).
@@ -454,9 +471,15 @@ For each seed the normal and disrupted scenarios shared identical arrivals.
 Each table entry is the average of ten episode mean waits in seconds.
 All vehicles departed before the drain limit in every validation run.
 
-Both Q-learning variants used their saved episode-2,000 Q-tables with
-epsilon set to zero. The agent seed identifies the training run.
-All six policies used evaluation seed 0 for greedy action ties.
+For both Q-learning variants, K = 7 and K = 14 produced byte-identical
+Q-tables and validation curves for each training seed. Both ranges encode
+queues of five or more vehicles in the same bin. With matched training
+seeds and rewards based on true waiting time, the wider detector therefore
+supplied no additional queue information to either learning agent.
+RuleBased uses the observed counts directly, so its results changed.
+
+The K = 3 comparison changes both the detector range and the queue-bin
+edges. The edges are (0, 2) at K = 3 and (1, 4) at K = 7 and K = 14.
 
 | Controller | Training agent seed | Normal mean wait (s) | Disrupted mean wait (s) |
 | --- | --- | ---: | ---: |
@@ -548,8 +571,6 @@ Under disruption, current-observation Q-learning reduced p95 wait from
 
 #### Detector saturation on held-out scenarios
 
-For the incident plots, we selected the lowest held-out scenario seed (3000) and the lowest RL training seed (0). The window spans 120 seconds before the east-approach disruption through 180 seconds after it ends.
-
 An approach was saturated when its post-step queue observation reached K.
 Each rate includes the full episode through the drain period. For each
 policy, counts were pooled across the 20 test scenarios. The overall rate
@@ -557,6 +578,26 @@ is the fraction of all approach–step pairs at the cap. RL results average
 the rates of the three training seeds.
 
 ![Overall detector saturation by controller and condition at K=7](results/experiments/k7/test/saturation.png)
+
+#### One held-out disruption at K = 7
+
+I selected the lowest held-out scenario seed (3000) and RL training seed (0).
+East-approach capacity fell to 52.2% of nominal capacity from 528 s to
+961 s. The plots show 120 s before the disruption and 180 s after it.
+
+![True and observed east-approach queues for four controllers](results/experiments/k7/test/incident_queues.png)
+
+![NS and EW departures per five seconds with signal timing](results/experiments/k7/test/incident_departures_phase.png)
+
+#### Waiting time across held-out scenarios at K = 7
+
+The bars summarize 20 scenarios per condition. Each black dot shows one
+RL training seed. The p95 panel averages the episode-level 95th percentiles.
+
+![Mean and p95 waiting time under normal and disrupted traffic](results/experiments/k7/test/wait_comparison.png)
+
+Regenerate all three figures from the repository root with
+`python -m src.plot_k7_results`.
 
 ### Held-out test across detector ranges
 
@@ -573,6 +614,9 @@ across the three training-seed means.
 | 14 | Normal | 13.81 | 12.64 | 13.55 ± 0.50 | 15.42 ± 0.69 |
 | 14 | Disrupted | 22.75 | 20.15 | 22.11 ± 0.77 | 28.05 ± 3.53 |
 
+RuleBased had the lowest mean wait in all six conditions. History
+Q-learning showed the largest variation at K = 3. Its normal-condition
+mean wait ranged from 18.72 to 165.41 s across training seeds.
 RuleBased had the lowest mean wait in all six conditions. History
 Q-learning showed the largest variation at K = 3. Its normal-condition
 mean wait ranged from 18.72 to 165.41 s across training seeds.

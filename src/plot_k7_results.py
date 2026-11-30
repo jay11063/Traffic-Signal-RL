@@ -20,7 +20,7 @@ from src.run_experiments import build_controllers
 from src.train import build_scenario_pairs
 
 
-OUT = Path(__file__).resolve().parent / "experiments" / "k7" / "test"
+OUT = Path(__file__).resolve().parents[1] / "results" / "experiments" / "k7" / "test"
 LABELS = {
     "FixedTime": "FixedTime",
     "RuleBased": "RuleBased",

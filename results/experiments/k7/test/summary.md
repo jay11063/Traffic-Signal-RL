@@ -1,3 +1,4 @@
+# Held-out test at K = 7 (scenario seeds 3000–3019)
 
 #### Normal
 

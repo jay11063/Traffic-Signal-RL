@@ -44,6 +44,9 @@ def main(k=7):
     if set(groups) != expected_keys:
         raise ValueError("Unexpected or missing controller, agent seed, or condition.")
 
+    first_seed, last_seed = min(expected_seeds), max(expected_seeds)
+    print(f"# Held-out test at K = {k} (scenario seeds {first_seed}–{last_seed})")
+
     for condition in ("normal", "disrupted"):
         print(f"\n#### {condition.capitalize()}\n")
         print("| Controller | Agent seed | Mean wait (s) | P95 wait (s) "
