@@ -2,7 +2,8 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
-
+import argparse
+from contextlib import redirect_stdout
 from .config import TEST_SCENARIO_SEEDS
 
 
@@ -23,8 +24,8 @@ CONTROLLERS = (
 )
 
 
-def main():
-    path = Path("results/experiments/test/episodes.csv")
+def main(k=7):
+    path = Path("results/experiments") / f"k{k}" / "test" / "episodes.csv"
     with path.open(newline="", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
@@ -84,4 +85,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--k", type=int, choices=(3, 7, 14), default=7)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+
+    if args.output is None:
+        main(args.k)
+    else:
+        with args.output.open("w", encoding="utf-8") as file:
+            with redirect_stdout(file):
+                main(args.k)

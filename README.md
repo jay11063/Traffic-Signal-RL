@@ -20,11 +20,11 @@ Implemented:
 - Current-observation and history-augmented tabular Q-learning with JSON
   Q-table export and greedy evaluation from saved tables.
 
-Normal-traffic fixed-time and rule-threshold tuning have been completed on
-validation seeds 100-109, along with normal/disruption saturation measurements.
-Both Q-learning variants have completed three 2,000-episode training runs
-and matched validation at K = 7. Current-observation tables and curves
-are stored in `results/`. History-augmented results are in `results/history/`.
+Baseline tuning and matched validation are complete at K = 7. All four
+controllers have also been evaluated at K = 3, 7, and 14 on 20 paired
+held-out scenarios (seeds 3000–3019). Each Q-learning variant used three
+training seeds and 2,000 episodes per seed. All vehicles completed their
+trips in all 960 evaluation runs. History-augmented results are in `results/history/`.
 
 Graphical visualization of the intersection is planned.
 
@@ -508,7 +508,7 @@ The four queue columns report the average episode maximum in vehicles for
 each approach. For Q-learning, SD is the sample standard deviation across
 the three training-seed means.
 
-To regenerate the tables, run `python -m src.summarize_test`.
+To regenerate the tables, run `python -m src.summarize_test --k 7`.
 
 #### Normal
 
@@ -557,6 +557,38 @@ is the fraction of all approach–step pairs at the cap. RL results average
 the rates of the three training seeds.
 
 ![Overall detector saturation by controller and condition at K=7](results/experiments/k7/test/saturation.png)
+
+### Held-out test across detector ranges
+
+Mean waiting time in seconds on test seeds 3000–3019. Each condition
+contains 20 scenarios. Q-learning entries show the mean ± sample SD
+across the three training-seed means.
+
+| K | Condition | FixedTime | RuleBased | Current Q-learning | History Q-learning |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 3 | Normal | 13.81 | 11.86 | 24.93 ± 8.76 | 99.28 ± 74.40 |
+| 3 | Disrupted | 22.75 | 20.08 | 37.58 ± 13.16 | 108.24 ± 70.30 |
+| 7 | Normal | 13.81 | 12.70 | 13.55 ± 0.50 | 15.42 ± 0.69 |
+| 7 | Disrupted | 22.75 | 21.24 | 22.11 ± 0.77 | 28.05 ± 3.53 |
+| 14 | Normal | 13.81 | 12.64 | 13.55 ± 0.50 | 15.42 ± 0.69 |
+| 14 | Disrupted | 22.75 | 20.15 | 22.11 ± 0.77 | 28.05 ± 3.53 |
+
+RuleBased had the lowest mean wait in all six conditions. History
+Q-learning showed the largest variation at K = 3. Its normal-condition
+mean wait ranged from 18.72 to 165.41 s across training seeds.
+
+Both Q-learning variants produced identical episode results at K = 7
+and K = 14. At both ranges, observed queues of five or more vehicles
+map to the same state bin. RuleBased uses the observed counts directly
+and its results changed with detector range.
+
+All 960 runs finished with zero vehicles remaining. Full tables include
+episode-averaged p95 wait, directional maximum queues, and individual
+training seeds.
+
+[K = 3 tables](results/experiments/k3/test/summary.md) ·
+[K = 7 tables](results/experiments/k7/test/summary.md) ·
+[K = 14 tables](results/experiments/k14/test/summary.md)
 
 ## Evaluation metrics
 
