@@ -9,6 +9,7 @@ from .controllers import FixedTime, RuleBased, run_episode
 from .env import IntersectionEnv
 from .q_learning import HistoryQLearning, QLearning, load_q_table
 from .train import build_scenario_pairs, policy_folder
+from .scenario import with_disruption
 
 
 def build_controllers(cfg):
@@ -38,6 +39,22 @@ def main(split, k=7):
     seeds = VALIDATION_SCENARIO_SEEDS if split == "validation" else TEST_SCENARIO_SEEDS
     scenarios = build_scenario_pairs(cfg, seeds)
     rows = []
+
+    if split == "duration_600s":
+        longer_disruptions = []
+        for normal, original in zip(
+            scenarios["normal"], scenarios["disrupted"], strict=True
+        ):
+            (incident,) = original.disruptions
+            direction, start, _, alpha = incident
+            longer = with_disruption(normal, direction, start, 600, alpha)
+
+            assert normal.seed == original.seed == longer.seed
+            assert normal.arrivals is original.arrivals is longer.arrivals
+            assert longer.disruptions == [(direction, start, start + 600, alpha)]
+            longer_disruptions.append(longer)
+
+        scenarios["disrupted"] = longer_disruptions
 
     for name, training_seed, controller in build_controllers(cfg):
         for condition in ("normal", "disrupted"):
@@ -94,7 +111,7 @@ def main(split, k=7):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("split", choices=("validation", "test"))
+    parser.add_argument("split", choices=("validation", "test", "duration_600s"))
     parser.add_argument("--k", type=int, choices=(3, 7, 14), default=7)
     args = parser.parse_args()
     main(args.split, k=args.k)

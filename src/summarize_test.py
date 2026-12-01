@@ -24,8 +24,8 @@ CONTROLLERS = (
 )
 
 
-def main(k=7):
-    path = Path("results/experiments") / f"k{k}" / "test" / "episodes.csv"
+def main(k=7, split="test"):
+    path = Path("results/experiments") / f"k{k}" / split / "episodes.csv"
     with path.open(newline="", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
@@ -45,7 +45,8 @@ def main(k=7):
         raise ValueError("Unexpected or missing controller, agent seed, or condition.")
 
     first_seed, last_seed = min(expected_seeds), max(expected_seeds)
-    print(f"# Held-out test at K = {k} (scenario seeds {first_seed}–{last_seed})")
+    title = "600-second disruption test" if split == "duration_600s" else "Held-out test"
+    print(f"# {title} at K = {k} (scenario seeds {first_seed}-{last_seed})")
 
     for condition in ("normal", "disrupted"):
         print(f"\n#### {condition.capitalize()}\n")
@@ -91,6 +92,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--k", type=int, choices=(3, 7, 14), default=7)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--split", choices=("test", "duration_600s"), default="test")
     args = parser.parse_args()
 
     if args.output is None:

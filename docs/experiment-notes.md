@@ -426,6 +426,38 @@ The original threshold search stopped at five, its best candidate at K = 7. A fo
 
 At threshold five the controller requested switches on 18.2%, 21.5% and 21.5% of normal test decisions at K = 3, 7 and 14. These rates pool all decisions, including those with only one legal action. K = 3 had the lowest disrupted test mean under the shared threshold. With cap-specific thresholds, K = 7 had the lowest disrupted test mean. At K = 7, threshold nine minimized disrupted validation wait (29.01 s), while the normal-validation objective selected eight. [Threshold sweep and switch counts](../results/sensitivity/rule_thresholds.csv).
 
+### Generalization to a 600-second disruption
+
+I chose a fixed duration of 600 s before evaluating the policies. This
+extends the longest training disruption by 150 s. Even the latest possible
+start at 900 s leaves 300 s of vehicle arrivals after the disruption ends.
+
+For each held-out seed from 3000 to 3019, I kept the original arrivals,
+affected approach, start time and capacity factor. I changed only the
+duration of the disruption. The normal episode served as a reproducibility
+check. All four controllers used their original K = 7 settings.
+
+| Controller | Original mean wait (s) | 600 s mean wait (s) | Original p95 wait (s) | 600 s p95 wait (s) |
+| --- | ---: | ---: | ---: | ---: |
+| FixedTime | 22.75 | 37.49 | 90.17 | 185.12 |
+| RuleBased | 21.24 | 33.84 | 70.00 | 126.13 |
+| Current Q-learning | 22.11 | 35.41 | 76.46 | 134.77 |
+| History Q-learning | 28.05 | 45.97 | 86.95 | 157.19 |
+
+Both columns for each metric use the same 20 disrupted scenarios. The
+original disruptions lasted 150–450 s by design. The new disruptions all
+lasted 600 s. P95 values are averages of episode-level 95th percentiles.
+Q-learning values are averaged across three training seeds.
+
+RuleBased had the smallest increase in mean wait (+12.60 s) and the lowest
+mean and p95 waits under 600-second disruptions. Current Q-learning ranked
+second on both metrics. FixedTime had a lower mean wait than History
+Q-learning (37.49 vs. 45.97 s), but a higher p95 (185.12 vs. 157.19 s).
+All vehicles completed their trips in all 320 runs, including the 160
+normal runs.
+
+[Full results for the 600-second disruption test](../results/experiments/k7/duration_600s/summary.md)
+
 ## Reproducing the experiments
 
 From the repository root, follow the [Quick start](../README.md#quick-start) to install the dependencies and run the saved policies. The following commands reproduce the K = 7 training runs, validation, and analyses.

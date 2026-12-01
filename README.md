@@ -23,11 +23,13 @@ Each controller can hold the current green or request a switch between the north
 
 The three detector caps produced **two distinct queue encodings for Q-learning**. At K = 7 and 14, all counts of five or more share one bin, and all six matched Q-tables were byte-identical. RuleBased uses clipped counts directly. Its threshold of five was chosen at K = 7 and reused at K = 3 and 14, so its cross-cap differences also reflect how that threshold interacts with the cap.
 
+See the [RuleBased threshold sensitivity analysis](docs/experiment-notes.md#rulebased-threshold-sensitivity) for the results after tuning the threshold separately at each cap.
+
 ![Mean and 95th-percentile waiting times for all four controllers in normal and disrupted traffic at K = 7](results/experiments/k7/test/wait_comparison.png)
 
 Bars average 20 held-out scenarios per condition. The p95 panel averages each episode’s 95th-percentile wait. Each dot represents one Q-learning training seed.
 
-In a [history-window follow-up](docs/experiment-notes.md#departure-history-window-sensitivity), longer windows made both trends available throughout the sampled incidents. Mean wait improved at K = 3 and increased at K = 7 and 14.
+In a [history-window follow-up](docs/experiment-notes.md#departure-history-window-sensitivity), longer windows made both trends available throughout the sampled incidents. At K = 3, longer windows reduced mean wait, but even the 26-interval policy averaged 49.39 s under disruption, more than twice the wait for RuleBased (20.08 s) and FixedTime (22.75 s). At K = 7 and 14, both longer windows increased mean wait.
 
 ## Quick start
 
