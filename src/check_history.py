@@ -20,32 +20,32 @@ def main():
         result = agent.observe(obs(phase, time, departures))
         assert result["departure_trends"] == expected, result
 
-    # 초기 관측은 완료된 구간이 아니다.
+    # The initial observation has no completed interval.
     check(ns, 0, (0, 0, 0, 0), (UNAVAILABLE, UNAVAILABLE))
     assert len(agent.history) == 0
 
-    # NS 유효 기록 3 → 4 → 5. 첫 값과의 차이는 차례로 +1, +2.
+    # NS counts of 3, 4 and 5 give changes of +1 and +2.
     check(ns, 5,  (2, 1, 0, 0), (UNAVAILABLE, UNAVAILABLE))
     check(ns, 10, (2, 2, 0, 0), (MAINTAINING, UNAVAILABLE))
     check(ns, 15, (3, 2, 0, 0), (INCREASING, UNAVAILABLE))
 
-    # 전환 후 EW 녹색은 2초뿐. 통과 차량이 있어도 양쪽 모두 제외한다.
+    # Only two seconds were green after the switch. Both axes skip this count.
     check(ew, 2, (0, 0, 1, 1), (INCREASING, UNAVAILABLE))
     assert agent.history[-1] == (None, None)
 
-    # EW 유효 기록 2 → 0. 녹색 중 0대는 유효하고 차이 −2는 decreasing.
+    # A full green with zero departures counts. EW falls from 2 to 0.
     check(ew, 7,  (0, 0, 1, 1), (INCREASING, UNAVAILABLE))
     check(ew, 12, (0, 0, 0, 0), (INCREASING, DECREASING))
     assert agent.history[-1] == (None, 0)
 
-    # 7번째 기록에서 NS의 첫 값 3이 밀려난다. 남은 4 → 5는 maintaining.
+    # The oldest NS count drops out. The change from 4 to 5 is maintaining.
     check(ew, 17, (0, 0, 0, 0), (MAINTAINING, DECREASING))
     assert len(agent.history) == cfg.history_length == 6
 
-    # 8번째 기록에서 NS에는 5 하나만 남아 unavailable이 된다.
+    # One NS count remains, so its trend is unavailable.
     check(ew, 22, (0, 0, 0, 0), (UNAVAILABLE, DECREASING))
 
-    # controller.reset() 직후 지난 에피소드의 기록은 사라진다.
+    # Starting a new episode clears the window.
     agent.reset()
     assert len(agent.history) == 0
     check(ns, 0, (0, 0, 0, 0), (UNAVAILABLE, UNAVAILABLE))

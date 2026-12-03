@@ -10,7 +10,8 @@ from src.config import TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS, config_fo
 from src.env import IntersectionEnv
 from src.history import UNAVAILABLE
 from src.q_learning import HistoryQLearning, load_q_table
-from src.train import build_scenario_pairs, main as train_agent, policy_folder
+from src.scenario import build_scenario_pairs
+from src.train import main as train_agent, policy_folder
 
 
 def evaluate(cfg, q_table, seed, pairs, split):

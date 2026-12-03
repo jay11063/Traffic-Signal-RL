@@ -7,7 +7,7 @@ from statistics import mean
 from src.config import ACTION_SWITCH, TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS, config_for_k
 from src.controllers import RuleBased, run_episode
 from src.env import IntersectionEnv
-from src.train import build_scenario_pairs
+from src.scenario import build_scenario_pairs
 
 
 def evaluate(cfg, pairs, threshold, split):

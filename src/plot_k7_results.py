@@ -17,7 +17,7 @@ from src.config import DIRECTION, E, N, S, W, TEST_SCENARIO_SEEDS, config_for_k
 from src.controllers import run_episode
 from src.env import IntersectionEnv
 from src.run_experiments import build_controllers
-from src.train import build_scenario_pairs
+from src.scenario import build_scenario_pairs
 
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "experiments" / "k7" / "test"
