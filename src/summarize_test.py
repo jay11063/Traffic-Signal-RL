@@ -96,8 +96,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.output is None:
-        main(args.k)
+        main(args.k, args.split)
     else:
         with args.output.open("w", encoding="utf-8") as file:
             with redirect_stdout(file):
-                main(args.k)
+                main(args.k, args.split)

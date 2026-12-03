@@ -458,6 +458,63 @@ normal runs.
 
 [Full results for the 600-second disruption test](../results/experiments/k7/duration_600s/summary.md)
 
+### Paired waiting-time differences and training-seed variability
+
+#### Increase in mean wait under disruption
+
+For each scenario seed, I subtracted normal mean wait from disrupted mean
+wait. The table shows the average of these 20 paired differences in seconds.
+For each Q-learning variant, I averaged the three training seeds within
+each scenario before computing the difference.
+
+| Detector cap | Disruption duration | FixedTime | RuleBased | Current Q-learning | History Q-learning |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 3 | 150–450 s | +8.95 | +8.23 | +12.65 | +8.96 |
+| 7 | 150–450 s | +8.95 | +8.53 | +8.56 | +12.63 |
+| 14 | 150–450 s | +8.95 | +7.51 | +8.56 | +12.63 |
+| 7 | 600 s | +23.68 | +21.13 | +21.87 | +30.54 |
+
+#### Training-seed variability and paired controller differences
+
+Mean wait is reported in seconds. For each Q-learning variant, SD is the
+sample standard deviation across the three training-seed means. The two
+difference columns compare controllers on the same 20 scenarios. The last
+column counts scenarios where History had a lower mean wait than Current.
+
+| Detector cap | Test condition | Current mean ± SD (s) | History mean ± SD (s) | Current − RuleBased (s) | History − Current (s) | Scenarios where History outperformed Current |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 3 | Normal | 24.93 ± 8.76 | 99.28 ± 74.40 | +13.07 | +74.35 | 0/20 |
+| 3 | Disrupted, 150–450 s | 37.58 ± 13.16 | 108.24 ± 70.30 | +17.49 | +70.67 | 0/20 |
+| 7 | Normal | 13.55 ± 0.50 | 15.42 ± 0.69 | +0.84 | +1.87 | 2/20 |
+| 7 | Disrupted, 150–450 s | 22.11 ± 0.77 | 28.05 ± 3.53 | +0.88 | +5.94 | 0/20 |
+| 14 | Normal | 13.55 ± 0.50 | 15.42 ± 0.69 | +0.91 | +1.87 | 2/20 |
+| 14 | Disrupted, 150–450 s | 22.11 ± 0.77 | 28.05 ± 3.53 | +1.96 | +5.94 | 0/20 |
+| 7 | Normal, repeated for the 600 s test | 13.55 ± 0.50 | 15.42 ± 0.69 | +0.84 | +1.87 | 2/20 |
+| 7 | Disrupted, 600 s | 35.41 ± 1.84 | 45.97 ± 6.62 | +1.58 | +10.55 | 0/20 |
+
+The two normal scenarios where History reduced mean wait were seeds 3004
+and 3011. The same two seeds appear in all three rows reporting 2/20.
+
+The original six-interval history policy had a higher mean wait than
+current-observation Q-learning in every condition. At K = 7 it reduced
+normal wait on two scenarios (3004 and 3011), averaging over training
+seeds. It reduced wait on none of the 20 disrupted scenarios. Extending
+the disruptions to 600 s widened the average history penalty from 5.94 s
+to 10.55 s.
+
+Training-seed variability was largest at K = 3. The history policy's
+normal mean wait was 99.28 ± 74.40 s. Instability was already visible in
+validation. From episode 1,900 to 2,000, normal validation wait rose from
+15.02 to 119.83 s for seed 0 and from 53.81 to 185.47 s for seed 1.
+The held-out comparison used the frozen final checkpoint for every seed.
+
+At K = 7 and K = 14, the queue-bin edges were identical. All six matched
+Q-table pairs were byte-identical, so these two caps provide one distinct
+RL comparison. The normal episodes in the 600-second test also repeat
+the original K = 7 normal evaluation.
+
+[Scenario-level paired differences](../results/experiments/paired_waits.csv)
+
 ## Reproducing the experiments
 
 From the repository root, follow the [Quick start](../README.md#quick-start) to install the dependencies and run the saved policies. The following commands reproduce the K = 7 training runs, validation, and analyses.

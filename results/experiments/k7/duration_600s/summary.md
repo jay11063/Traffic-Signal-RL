@@ -1,4 +1,4 @@
-# Held-out test at K = 7 (scenario seeds 3000-3019)
+# 600-second disruption test at K = 7 (scenario seeds 3000-3019)
 
 #### Normal
 
@@ -19,15 +19,15 @@
 
 | Controller | Agent seed | Mean wait (s) | P95 wait (s) | Max N | Max S | Max E | Max W |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FixedTime (45, 10) | — | 22.75 | 90.17 | 31.15 | 37.15 | 19.80 | 20.75 |
-| RuleBased (5) | — | 21.24 | 70.00 | 34.15 | 42.20 | 14.50 | 16.50 |
-| Current Q-learning | 0 | 22.98 | 75.29 | 37.55 | 48.15 | 14.35 | 18.05 |
-| Current Q-learning | 1 | 21.51 | 72.71 | 35.60 | 43.80 | 16.50 | 18.45 |
-| Current Q-learning | 2 | 21.85 | 81.37 | 35.35 | 41.50 | 15.70 | 20.25 |
-| **Current Q-learning** | **Mean ± SD** | 22.11 ± 0.77 | 76.46 ± 4.44 | 36.17 ± 1.20 | 44.48 ± 3.38 | 15.52 ± 1.09 | 18.92 ± 1.17 |
-| History Q-learning | 0 | 27.37 | 85.40 | 45.95 | 53.20 | 15.90 | 19.65 |
-| History Q-learning | 1 | 31.88 | 96.12 | 53.70 | 62.00 | 13.75 | 14.90 |
-| History Q-learning | 2 | 24.91 | 79.32 | 43.75 | 52.60 | 16.85 | 17.15 |
-| **History Q-learning** | **Mean ± SD** | 28.05 ± 3.53 | 86.95 ± 8.50 | 47.80 ± 5.23 | 55.93 ± 5.26 | 15.50 ± 1.59 | 17.23 ± 2.38 |
+| FixedTime (45, 10) | — | 37.49 | 185.12 | 36.75 | 59.75 | 25.85 | 26.60 |
+| RuleBased (5) | — | 33.84 | 126.13 | 41.10 | 65.20 | 19.30 | 20.75 |
+| Current Q-learning | 0 | 37.52 | 133.99 | 47.10 | 76.65 | 14.30 | 21.55 |
+| Current Q-learning | 1 | 34.12 | 129.01 | 43.75 | 68.55 | 19.50 | 21.95 |
+| Current Q-learning | 2 | 34.61 | 141.31 | 42.70 | 65.55 | 18.50 | 24.65 |
+| **Current Q-learning** | **Mean ± SD** | 35.41 ± 1.84 | 134.77 ± 6.19 | 44.52 ± 2.30 | 70.25 ± 5.74 | 17.43 ± 2.76 | 22.72 ± 1.69 |
+| History Q-learning | 0 | 45.10 | 154.14 | 59.85 | 87.20 | 16.70 | 22.60 |
+| History Q-learning | 1 | 52.98 | 174.74 | 75.00 | 102.40 | 13.35 | 15.00 |
+| History Q-learning | 2 | 39.82 | 142.67 | 51.35 | 78.80 | 21.00 | 18.00 |
+| **History Q-learning** | **Mean ± SD** | 45.97 ± 6.62 | 157.19 ± 16.25 | 62.07 ± 11.98 | 89.47 ± 11.96 | 17.02 ± 3.83 | 18.53 ± 3.83 |
 
 Waiting statistics cover completed vehicles. Across 320 runs, 0 runs had unfinished vehicles (0 vehicles remaining in total).
