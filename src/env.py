@@ -1,39 +1,7 @@
-"""
-Direction = (N,S,E,W)
-traffic:= (0: N,S), (1: E,W)
+"""Simulate a four-way intersection one second at a time.
 
-reset(scenario) -> observation
-step(action) -> observation, reward, done, info
-
-observation := {
-    queue_observation: [min(len(q),K) x direction],
-    throughput: (N,S,E,W),
-    phase: 0/1 (NS or EW),
-    phase_time: int,
-    act_mask: action_mask()->[ACTION_HOLD, ACTION_SWITCH]
-}
-
-info := {
-    queue_real: [len(q) x direction]
-    alpha: [float x direction],
-    wait_increment: sum(waiting_per_tick),
-    total_arrived: int (vehicles),
-    total_passed: int (vehicles),
-    total_waiting: int (vehicles),
-    max_queue: [int x direction]
-    t: time
-}
-
-act(observation) -> action
-action_mask() {
-    mask = [True, True]
-
-    if phase_time < min_green:      mask[ACTION_SWITCH] = False
-    if clearing > 0:                mask[ACTION_SWITCH] = False
-    if phase_time >= max_green:     mask[ACTION_HOLD]   = False
-}
-
-
+Controllers see clipped queues and recent departures. Evaluation also records
+true queues, capacity multipliers and waiting in vehicle-seconds.
 """
 
 from collections import deque
@@ -44,7 +12,7 @@ from .config import *
 from .scenario import Scenario
 
 class IntersectionEnv:
-    """Controller-independent simulation core with no pygame dependency."""
+    """Advance the signal, FIFO queues and waiting-time counters."""
 
     def __init__(self, cfg: Config):
         """Store settings; initialize episode state in reset()."""
@@ -74,9 +42,6 @@ class IntersectionEnv:
         Apply the requested action once, then stop early if the episode finishes.
         The reward is the negative waiting increment divided by reward_scale.
         """
-        # 1. Apply the requested action.
-        # 2. Run up to decision_interval one-second ticks.
-        # 3. reward = -wait_increment / reward_scale
         self.throughput = [0,0,0,0]
         self.wait_increment = 0
         self._apply_action(action)

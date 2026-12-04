@@ -1,5 +1,4 @@
 import csv
-import sys
 from collections import defaultdict
 
 import matplotlib.pyplot as plt
@@ -12,7 +11,7 @@ COMBOS = [("normal", "fixed_time"), ("normal", "rule_based"),
 def load(path):
     """{(condition, controller): {(feature, label): [((lo, hi), [c0, c1, c2]), ...]}}"""
     data = defaultdict(lambda: defaultdict(list))
-    row_order = []  # CSV에 나온 순서대로 행 배치
+    row_order = []  # Keep the order of the first occurrence in the CSV.
     with open(path, newline="") as f:
         for r in csv.DictReader(f):
             key = (r["feature"], r["label"])

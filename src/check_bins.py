@@ -1,22 +1,13 @@
 from collections import Counter, defaultdict
 
-import numpy as np
 import csv
 from pathlib import Path
 
 from .config import Config, DIRECTION, N, S, E, W, VALIDATION_SCENARIO_SEEDS
 from .controllers import FixedTime, RuleBased
 from .env import IntersectionEnv
-from .scenario import make_scenario, sample_disruption
-
-
-def bin_index(value, edges):
-    low, high = edges
-    if value <= low:
-        return 0
-    if value <= high:
-        return 1
-    return 2
+from .q_learning import bin_index
+from .scenario import build_scenario_pairs
 
 
 def collect_observations(cfg, controller, scenario):
@@ -41,11 +32,9 @@ def main():
     }
     histograms = defaultdict(Counter)
 
-    for seed in VALIDATION_SCENARIO_SEEDS:
-        normal = make_scenario(seed, cfg, base=0.15, peak=0.65)
-        disrupted = sample_disruption(normal, np.random.default_rng([seed, 1]))
-
-        for condition, scenario in (("normal", normal), ("disrupted", disrupted)):
+    pairs = build_scenario_pairs(cfg, VALIDATION_SCENARIO_SEEDS)
+    for condition, scenarios in pairs.items():
+        for scenario in scenarios:
             for controller in controllers:
                 group = (condition, controller.name)
 

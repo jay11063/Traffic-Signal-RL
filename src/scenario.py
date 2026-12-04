@@ -75,3 +75,19 @@ def sample_disruption(scenario: Scenario, rng: np.random.Generator) -> Scenario:
     alpha = float(rng.uniform(0.4, 0.6))
 
     return with_disruption(scenario, direction, start, duration, alpha)
+
+
+def build_scenario_pairs(cfg, seeds):
+    """Pair each normal rush hour with a disruption on the same arrivals."""
+    scenarios = {"normal": [], "disrupted": []}
+
+    for seed in seeds:
+        normal = make_scenario(seed, cfg, base=0.15, peak=0.65)
+        disrupted = sample_disruption(
+            normal, np.random.default_rng([seed, 1])
+        )
+        assert normal.arrivals is disrupted.arrivals, f"Arrival mismatch at seed {seed}"
+        scenarios["normal"].append(normal)
+        scenarios["disrupted"].append(disrupted)
+
+    return scenarios

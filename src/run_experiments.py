@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from .config import Config, config_for_k, DIRECTION, TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS
+from .config import config_for_k, DIRECTION, TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS
 from .controllers import FixedTime, RuleBased, run_episode
 from .env import IntersectionEnv
 from .q_learning import HistoryQLearning, QLearning, load_q_table
-from .train import build_scenario_pairs, policy_folder
-from .scenario import with_disruption
+from .train import policy_folder
+from .scenario import build_scenario_pairs, with_disruption
 
 
 def build_controllers(cfg):

@@ -9,25 +9,10 @@ from .config import config_for_k, TRAIN_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEED
 from .controllers import run_episode
 from .env import IntersectionEnv
 from .q_learning import QLearning, HistoryQLearning, save_q_table, train_episode
-from .scenario import make_scenario, sample_disruption
+from .scenario import build_scenario_pairs, make_scenario, sample_disruption
 
 EPSILON_START = 0.20
 EPSILON_END = 0.02
-
-
-def build_scenario_pairs(cfg, seeds):
-    scenarios = {"normal": [], "disrupted": []}
-
-    for seed in seeds:
-        normal = make_scenario(seed, cfg, base=0.15, peak=0.65)
-        disrupted = sample_disruption(
-            normal, np.random.default_rng([seed, 1])
-        )
-        assert normal.arrivals is disrupted.arrivals, f"Arrival mismatch at seed {seed}"
-        scenarios["normal"].append(normal)
-        scenarios["disrupted"].append(disrupted)
-
-    return scenarios
 
 
 def build_validation_scenarios(cfg):
