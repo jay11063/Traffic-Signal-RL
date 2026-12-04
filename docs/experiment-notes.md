@@ -41,7 +41,11 @@ K = 7 and 14 gave the same queue bin to every count of five or more. All six mat
 
 ### Where did the detector lose information?
 
-At K = 7, RuleBased reached the cap on 20.81% of approach observations in normal traffic and 25.77% under disruption. Saturation counts each approach whose post-step queue reaches K, including drain steps. The incident figures show the east approach on test seed 3000 (agent seed 0). Its capacity fell to 52.2% from 528 s up to 961 s. [Saturation by approach](../results/experiments/k7/test/saturation_summary.csv) · [True and clipped queues](../results/experiments/k7/test/incident_queues.png) · [Departures and signal timing](../results/experiments/k7/test/incident_departures_phase.png)
+At K = 7, RuleBased reached the cap on 20.81% of approach observations in normal traffic and 25.77% under disruption. Saturation counts each approach whose post-step queue reaches K, including drain steps. The incident figures show the east approach on test seed 3000 (agent seed 0). Its capacity fell to 52.2% from 528 s up to 961 s. 
+
+![Actual and observed east-approach queues for all four controllers during the disruption on test seed 3000. Observed queues are capped at seven vehicles.](../results/experiments/k7/test/incident_queues.png)
+
+[Saturation by approach](../results/experiments/k7/test/saturation_summary.csv) · [Departures and signal timing](../results/experiments/k7/test/incident_departures_phase.png)
 
 ## Follow-up experiments
 
