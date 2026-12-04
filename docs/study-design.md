@@ -32,6 +32,12 @@ For example, full-green counts of 3, 4 and 5 give a change of +2, so the trend i
 
 See [config.py](../src/config.py) for the settings. A vehicle that leaves on its arrival tick waits zero seconds. Peak queues are measured after arrivals and before discharge. Each episode's p95 is computed over completed vehicles, then averaged across scenarios.
 
+The model uses the FHWA approximation of 1,800 vehicles per hour of green per lane. Dividing by 3,600 gives 0.5 vehicles/s per lane, or 1.0 vehicle/s for a green approach with two lanes. [FHWA Traffic Signal Timing Manual, Chapter 3](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm)
+
+### Simulator checks
+
+Manual checks during development covered vehicle conservation (arrivals equal departures plus vehicles still queued), accumulated waiting, queue observations clipped at K, and repeatability with the same scenario and policy seeds. With a queue present throughout green, approach service rates of 1.0, 0.5 and 0.25 vehicles/s gave one departure every one, two and four seconds, respectively. One-second checks also covered the minimum and maximum green times and confirmed zero departures during red and all-red clearance.
+
 ## Which data selected the settings?
 
 | Split | Scenario seeds | Use |

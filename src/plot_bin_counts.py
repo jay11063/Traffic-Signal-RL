@@ -1,5 +1,4 @@
 import csv
-import sys
 from collections import defaultdict
 
 import matplotlib.pyplot as plt
