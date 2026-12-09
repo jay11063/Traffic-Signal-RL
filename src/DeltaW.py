@@ -1,3 +1,9 @@
+"""
+Measure the vehicle-seconds of waiting added during each decision step (ΔW).
+
+Pool steps across ten validation scenarios and report the mean 
+    and 95th percentile of ΔW for FixedTime and RuleBased, separately for normal and disrupted traffic.
+"""
 import numpy as np
 
 from src.config import Config, VALIDATION_SCENARIO_SEEDS

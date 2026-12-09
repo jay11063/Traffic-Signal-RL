@@ -1,3 +1,13 @@
+"""
+Plot how evenly each candidate set of bin edges splits validation observations.
+
+The heatmap compares FixedTime and RuleBased under normal and disrupted traffic.
+Each cell shows the bin edges, normalized entropy, and percentage of observations in each of the three bins. 
+An entropy of 1 means the bins are equally populated.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 import csv
 from collections import defaultdict
 

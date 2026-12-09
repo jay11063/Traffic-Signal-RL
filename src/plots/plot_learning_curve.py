@@ -1,3 +1,12 @@
+"""
+Plot mean validation wait at each training checkpoint for three agent seeds.
+
+Separate panels show normal and disrupted traffic. When history_dir is provided, each panel compares Current and History Q-learning.
+
+I used LLM to write parts of the functions in this file.
+"""
+
+
 import csv
 from pathlib import Path
 

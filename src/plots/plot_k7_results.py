@@ -1,7 +1,9 @@
 """Plot one held-out disruption and the full K=7 waiting-time comparison.
 
-The incident example uses the lowest held-out scenario seed and the lowest
-RL training seed. Waiting-time summaries use all test scenarios and RL seeds.
+The incident example uses the lowest held-out scenario seed and the lowest RL training seed. 
+Waiting-time summaries use all test scenarios and RL seeds.
+
+I used LLM to write parts of the functions in this file.
 """
 
 import csv

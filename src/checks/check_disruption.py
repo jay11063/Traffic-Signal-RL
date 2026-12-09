@@ -1,3 +1,11 @@
+
+"""
+Check that disruption sampling is reproducible, stays within the specified ranges, and preserves vehicle arrivals. 
+Print how often each direction is sampled.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 from collections import Counter
 
 import numpy as np

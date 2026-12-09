@@ -1,3 +1,13 @@
+
+"""
+Check how the history agent computes departure trends from full-green intervals.
+
+Cover zero departures, partial-green intervals, trend thresholds, and the six-interval window. 
+Verify that starting a new episode clears the history.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 from ..config import Config, PHASE_NS, PHASE_EW
 from ..history import DECREASING, MAINTAINING, INCREASING, UNAVAILABLE
 from ..q_learning import HistoryQLearning
