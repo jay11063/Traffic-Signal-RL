@@ -21,6 +21,13 @@ With a detector cap of seven vehicles per approach, RuleBased had the lowest mea
 
 Bars average 20 scenarios per condition. The p95 panel averages each episode's 95th percentile. Each dot represents one Q-learning training seed.
 
+<details>
+<summary>Watch the queue animation for all four controllers (K = 7)</summary>
+
+![Actual and detected queues for all four controllers during an east-approach disruption. Each detector sees up to seven vehicles.](docs/assets/queue_demo.gif)
+
+</details>
+
 ## Quick start
 
 From the repository root, use Python 3.10 (tested with 3.10.11). The trained policies are included.
