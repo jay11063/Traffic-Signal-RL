@@ -12,7 +12,7 @@ from pathlib import Path
 from statistics import mean
 
 from ..config import TEST_SCENARIO_SEEDS
-from .analyze_saturation import write_csv
+from ..csv_util import write_csv
 
 
 ROOT = Path("results/experiments")

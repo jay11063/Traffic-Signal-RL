@@ -8,7 +8,6 @@ I used LLM to write parts of the functions in this file.
 
 
 import argparse
-import csv
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
@@ -20,6 +19,7 @@ from ..controllers import run_episode
 from ..env import IntersectionEnv
 from ..run_experiments import build_controllers
 from ..scenario import build_scenario_pairs
+from ..csv_util import write_csv
 
 
 LABELS = {
@@ -31,12 +31,6 @@ LABELS = {
 CONDITIONS = ("normal", "disrupted")
 
 
-def write_csv(path, rows):
-    """Write the row dictionaries to a CSV file using their keys as column names."""
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def collect_counts(k):
