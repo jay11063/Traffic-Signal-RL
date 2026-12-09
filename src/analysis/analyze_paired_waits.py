@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 from statistics import mean
 
-from .config import TEST_SCENARIO_SEEDS
+from ..config import TEST_SCENARIO_SEEDS
 
 
 ROOT = Path("results/experiments")

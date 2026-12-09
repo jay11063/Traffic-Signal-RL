@@ -6,11 +6,11 @@ from statistics import mean
 
 import matplotlib.pyplot as plt
 
-from .config import DIRECTION, TEST_SCENARIO_SEEDS, config_for_k
-from .controllers import run_episode
-from .env import IntersectionEnv
-from .run_experiments import build_controllers
-from .scenario import build_scenario_pairs
+from ..config import DIRECTION, TEST_SCENARIO_SEEDS, config_for_k
+from ..controllers import run_episode
+from ..env import IntersectionEnv
+from ..run_experiments import build_controllers
+from ..scenario import build_scenario_pairs
 
 
 LABELS = {

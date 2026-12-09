@@ -11,7 +11,7 @@ python -m src.run_experiments test --k 7
 python -m src.run_experiments test --k 14
 python -m src.run_experiments duration_600s --k 7
 python -m src.summarize_test --k 7
-python -m src.analyze_paired_waits
+python -m src.analysis.analyze_paired_waits
 ```
 
 The evaluator writes `episodes.csv` and `episodes.json` under `results/experiments/k<K>/<split>/`. Each test split contains 320 rows from 20 scenarios × two conditions × eight policies (two baselines and six trained agents). The paired analysis reads all four test CSVs and writes [one row per scenario and experiment](../results/experiments/paired_waits.csv).
@@ -32,7 +32,7 @@ Each command trains three agents for 2,000 episodes each. At K = 7, the current 
 | Command | What it produces or checks |
 | --- | --- |
 | `python -m src.plots.plot_k7_results` | Waiting-time comparison and two incident figures in the K = 7 test folder. Reads the episode CSV and replays the selected incident. |
-| `python -m src.analyze_saturation --k 7` | Replays the saved policies and writes saturation rates and a figure. Also accepts K = 3 or 14. |
+| `python -m src.analysis.analyze_saturation --k 7` | Replays the saved policies and writes saturation rates and a figure. Also accepts K = 3 or 14. |
 | `python -m src.plots.plot_learning_curve` | Plots the default saved validation curves. |
 | `python -m src.check_disruption` and `python -m src.check_history` | Check paired arrivals and disruption sampling, then trend boundaries and episode reset. |
 | `python -m src.check_bins` | Regenerates the K = 7 validation bin counts in `validation/bin_counts.csv`. |
