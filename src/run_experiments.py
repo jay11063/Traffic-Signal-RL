@@ -10,7 +10,14 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from .config import config_for_k, DIRECTION, TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS
+from .config import (
+    config_for_k, 
+    DIRECTION, 
+    TEST_SCENARIO_SEEDS, 
+    VALIDATION_SCENARIO_SEEDS, 
+    BASELINE_GREEN_TIMES, 
+    BASELINE_RULE_THRESHOLD,
+)
 from .controllers import FixedTime, RuleBased, run_episode
 from .env import IntersectionEnv
 from .q_learning import HistoryQLearning, QLearning, load_q_table
@@ -26,8 +33,8 @@ def build_controllers(cfg):
         for its training seed and runs with exploration disabled.
     """
 
-    yield "FixedTime", None, FixedTime((45, 10))
-    yield "RuleBased", None, RuleBased(threshold=5)
+    yield "FixedTime", None, FixedTime(BASELINE_GREEN_TIMES)
+    yield "RuleBased", None, RuleBased(threshold=BASELINE_RULE_THRESHOLD)
 
     for variant in ("current", "history"):
         for training_seed in (0, 1, 2):

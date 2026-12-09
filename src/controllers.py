@@ -2,7 +2,7 @@
 Define baseline traffic signal controllers and run simulation episodes.
 """
 
-from .config import ACTION_HOLD, ACTION_SWITCH, DIRS_IN_PHASE
+from .config import ACTION_HOLD, ACTION_SWITCH, DIRS_IN_PHASE, BASELINE_GREEN_TIMES, BASELINE_RULE_THRESHOLD
 
 
 class Controller:
@@ -23,7 +23,7 @@ class FixedTime(Controller):
     """
     name = "fixed_time"
 
-    def __init__(self, green_times=(45, 10)):
+    def __init__(self, green_times=BASELINE_GREEN_TIMES):
         self.green_times = green_times
 
     def act(self, obs) -> int:

@@ -5,11 +5,15 @@ For each cap, select a threshold on normal validation traffic.
 Evaluate it alongside the original threshold of 5 on matched normal and disrupted test scenarios.
 """
 
-import csv
-from pathlib import Path
 from statistics import mean
 
-from src.config import ACTION_SWITCH, TEST_SCENARIO_SEEDS, VALIDATION_SCENARIO_SEEDS, config_for_k
+from src.config import (
+    config_for_k,
+    ACTION_SWITCH,
+    TEST_SCENARIO_SEEDS,
+    VALIDATION_SCENARIO_SEEDS,
+    BASELINE_RULE_THRESHOLD
+)
 from src.controllers import RuleBased, run_episode
 from src.env import IntersectionEnv
 from src.scenario import build_scenario_pairs
@@ -72,7 +76,7 @@ def main():
         test = build_scenario_pairs(cfg, TEST_SCENARIO_SEEDS)
 
         # Test both rules on the same scenarios
-        for threshold in sorted({5, best["threshold"]}):
+        for threshold in sorted({BASELINE_RULE_THRESHOLD, best["threshold"]}):
             # If validation select 5, run it once
             rows.extend(evaluate(cfg, test, threshold, "test"))
 

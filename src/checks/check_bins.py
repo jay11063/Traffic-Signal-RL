@@ -10,7 +10,14 @@ from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 
-from ..config import Config, DIRECTION, N, S, E, W, VALIDATION_SCENARIO_SEEDS
+from ..config import (
+    Config, 
+    DIRECTION, 
+    N, S, E, W, 
+    VALIDATION_SCENARIO_SEEDS, 
+    BASELINE_GREEN_TIMES, 
+    BASELINE_RULE_THRESHOLD,
+)
 from ..controllers import FixedTime, RuleBased
 from ..env import IntersectionEnv
 from ..q_learning import bin_index
@@ -39,7 +46,10 @@ def main():
     """
 
     cfg = Config()
-    controllers = (FixedTime((45, 10)), RuleBased(threshold=5))
+    controllers = (
+        FixedTime(BASELINE_GREEN_TIMES), 
+        RuleBased(threshold=BASELINE_RULE_THRESHOLD)
+    )
 
     # Both edges are inclusive upper bounds: (1, 4) gives bins 0–1, 2–4, and 5+.
     candidates = {

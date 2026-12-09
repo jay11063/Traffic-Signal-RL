@@ -24,17 +24,20 @@ DISRUPTION_CAPACITY_FACTOR_RANGE = (0.4, 0.6)
 BASE_ARRIVAL_RATE = 0.15
 PEAK_ARRIVAL_RATE = 0.65
 
+BASELINE_GREEN_TIMES = (45, 10)
+BASELINE_RULE_THRESHOLD = 5
+
 @dataclass(frozen=True)
 class Config:
     """
     Store settings for the intersection simulation.
     """
-    decision_interval: int = 5 # interval (in seconds) at which signal state is decided
-    min_green: int = 10 # minimum green time (in seconds)
-    max_green: int = 60 # maximum green time (in seconds)
-    clearance_time : int= 3 # all red clearance interval (in seconds)
+    decision_interval: int = 5  # interval (in seconds) at which signal state is decided
+    min_green: int = 10         # minimum green time (in seconds)
+    max_green: int = 60         # maximum green time (in seconds)
+    clearance_time : int= 3     # all red clearance interval (in seconds)
     inflow_duration: int = 1800 # duration (in seconds) during which new vehicles can enter
-    drain_cap: int = 900 # maximum time (in seconds) vehicles can clear the intersection after inflow_duration ends
+    drain_cap: int = 900        # maximum time (in seconds) vehicles can clear the intersection after inflow_duration ends
 
     lanes_per_approach: int = 2
     saturation_flow_per_lane:float = 0.5 # (vehicles / second)
