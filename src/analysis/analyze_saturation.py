@@ -1,16 +1,25 @@
+"""
+Measure how often each approach reaches the detector cap in held-out episodes.
+
+Replay the policies and count an approach as saturated when its true queue is at least K at the end of a decision step.
+
+I used LLM to write parts of the functions in this file.
+"""
+
+
 import argparse
-import csv
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
 import matplotlib.pyplot as plt
 
-from .config import DIRECTION, TEST_SCENARIO_SEEDS, config_for_k
-from .controllers import run_episode
-from .env import IntersectionEnv
-from .run_experiments import build_controllers
-from .scenario import build_scenario_pairs
+from ..config import DIRECTION, TEST_SCENARIO_SEEDS, config_for_k
+from ..controllers import run_episode
+from ..env import IntersectionEnv
+from ..run_experiments import build_controllers
+from ..scenario import build_scenario_pairs
+from ..csv_util import write_csv
 
 
 LABELS = {
@@ -22,14 +31,10 @@ LABELS = {
 CONDITIONS = ("normal", "disrupted")
 
 
-def write_csv(path, rows):
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def collect_counts(k):
+    """Replay the test episodes and count saturated steps for each approach in each episode."""
     cfg = config_for_k(k)
     scenarios = build_scenario_pairs(cfg, TEST_SCENARIO_SEEDS)
     rows = []
@@ -59,7 +64,8 @@ def collect_counts(k):
 
 
 def summarize(rows):
-    # First pool the 20 scenario runs within each policy and condition.
+    """Compute saturation percentages by approach and overall for each controller and condition."""
+
     groups = defaultdict(list)
     for row in rows:
         key = (row["controller"], row["agent_seed"], row["condition"])
@@ -67,11 +73,16 @@ def summarize(rows):
 
     seed_rates = defaultdict(list)
     for (controller, _, condition), episodes in groups.items():
+        # Pool all logged steps for this policy and condition. Longer episodes contribute 
+        #   more observations because they contain more decision steps.
         steps = sum(row["post_steps"] for row in episodes)
+
         rates = {
             direction: 100 * sum(row[f"hits_{direction}"] for row in episodes) / steps
             for direction in DIRECTION
         }
+
+        # Give each of the four approaches equal weight in the overall percentage.
         rates["overall"] = mean(rates.values())
         seed_rates[controller, condition].append(rates)
 

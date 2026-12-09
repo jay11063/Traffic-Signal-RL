@@ -1,8 +1,18 @@
+"""
+Compare mean waits across traffic conditions and controllers for each held-out scenario.
+
+Read saved episode results and write paired differences in seconds.
+For example, a positive History-minus-Current value means History had a longer mean wait.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 import csv
 from pathlib import Path
 from statistics import mean
 
-from .config import TEST_SCENARIO_SEEDS
+from ..config import TEST_SCENARIO_SEEDS
+from ..csv_util import write_csv
 
 
 ROOT = Path("results/experiments")
@@ -17,7 +27,10 @@ CONDITIONS = ("normal", "disrupted")
 
 
 def paired_rows(k, split):
+    """Check that all expected episodes are present and yield one comparison row per scenario seed."""
+
     path = ROOT / f"k{k}" / split / "episodes.csv"
+
     waits = {}
     with path.open(newline="", encoding="utf-8") as file:
         for row in csv.DictReader(file):
@@ -43,33 +56,30 @@ def paired_rows(k, split):
 
     for scenario in TEST_SCENARIO_SEEDS:
         row = {"k": k, "split": split, "scenario_seed": scenario}
+
+        # Keep the scenario fixed. Average each Q-learning controller's three training seeds 
+        #   before comparing conditions or controllers. Each baseline has one run.
         values = {}
         for controller, agents in AGENT_SEEDS.items():
             for condition in CONDITIONS:
-                values[controller, condition] = mean(
-                    waits[scenario, condition, controller, agent] for agent in agents
-                )
-            row[f"{controller}_disrupted_minus_normal_s"] = (
-                values[controller, "disrupted"] - values[controller, "normal"]
-            )
+                values[controller, condition] = mean(waits[scenario, condition, controller, agent] for agent in agents)
+
+            row[f"{controller}_disrupted_minus_normal_s"] = values[controller, "disrupted"] - values[controller, "normal"]
 
         for condition in CONDITIONS:
-            row[f"current_minus_rulebased_{condition}_s"] = (
-                values["current", condition] - values["RuleBased", condition]
-            )
-            row[f"history_minus_current_{condition}_s"] = (
-                values["history", condition] - values["current", condition]
-            )
+            row[f"current_minus_rulebased_{condition}_s"] = values["current", condition] - values["RuleBased", condition]
+            row[f"history_minus_current_{condition}_s"] = values["history", condition] - values["current", condition]
         yield row
 
 
 def main():
+    """Write paired comparisons for all configured experiments to paired_waits.csv."""
     rows = [row for k, split in EXPERIMENTS for row in paired_rows(k, split)]
+
     output = ROOT / "paired_waits.csv"
-    with output.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+
+    write_csv(output, rows)
+
     print(f"Saved {len(rows)} paired scenario rows to {output}")
 
 

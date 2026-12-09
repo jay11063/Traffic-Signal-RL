@@ -1,3 +1,11 @@
+
+"""
+Check that disruption sampling is reproducible, stays within the specified ranges, and preserves vehicle arrivals. 
+Print how often each direction is sampled.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 from collections import Counter
 
 import numpy as np
@@ -7,7 +15,7 @@ from src.scenario import make_scenario, sample_disruption
 
 cfg  = Config()
 seed = 42
-normal = make_scenario(seed, cfg, base=0.15, peak=0.65)
+normal = make_scenario(seed, cfg)
 
 # Save the arrival values before sampling a disruption.
 arrivals_before = [row.copy() for row in normal.arrivals]
@@ -27,7 +35,7 @@ assert normal.disruptions == []
 
 # Advance the disruption generator, then regenerate arrivals.
 disruption_rng.random(100)
-regenerated = make_scenario(seed, cfg, base=0.15, peak=0.65)
+regenerated = make_scenario(seed, cfg)
 assert regenerated.arrivals == arrivals_before
 
 # Check parameter ranges and count sampled directions.

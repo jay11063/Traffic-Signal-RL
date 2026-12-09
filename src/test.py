@@ -14,7 +14,7 @@ def main():
     assert agent.q_table
 
     seed = VALIDATION_SCENARIO_SEEDS[0]
-    scenario = make_scenario(seed, cfg, base=0.15, peak=0.65)
+    scenario = make_scenario(seed, cfg)
     result = run_episode(IntersectionEnv(cfg), agent, scenario)
 
     print(f"Loaded states: {len(agent.q_table)}")

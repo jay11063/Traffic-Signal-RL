@@ -1,6 +1,12 @@
+"""
+Measure the vehicle-seconds of waiting added during each decision step (ΔW).
+
+Pool steps across ten validation scenarios and report the mean 
+    and 95th percentile of ΔW for FixedTime and RuleBased, separately for normal and disrupted traffic.
+"""
 import numpy as np
 
-from src.config import Config, VALIDATION_SCENARIO_SEEDS
+from src.config import Config, VALIDATION_SCENARIO_SEEDS, BASELINE_GREEN_TIMES, BASELINE_RULE_THRESHOLD
 from src.scenario import build_scenario_pairs
 from src.env import IntersectionEnv
 from src.controllers import FixedTime, RuleBased, run_episode
@@ -10,8 +16,8 @@ def main():
     cfg = Config()
 
     controllers = {
-        "FixedTime (45, 10)": FixedTime((45, 10)),
-        "RuleBased (threshold=5)": RuleBased(threshold=5),
+        "FixedTime (45, 10)": FixedTime(BASELINE_GREEN_TIMES),
+        "RuleBased (threshold=5)": RuleBased(threshold=BASELINE_RULE_THRESHOLD),
     }
 
     # Pool waiting increments separately for each condition and controller.
