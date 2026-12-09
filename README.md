@@ -41,7 +41,7 @@ This prints the metrics for one saved policy on normal validation seed 100. To r
 
 ```sh
 python -m src.run_experiments test --k 7
-python -m src.plot_k7_results
+python -m src.plots.plot_k7_results
 ```
 
 ## Where to go next
