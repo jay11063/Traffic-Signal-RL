@@ -1,7 +1,14 @@
+"""
+Define baseline traffic signal controllers and run simulation episodes.
+"""
+
 from .config import ACTION_HOLD, ACTION_SWITCH, DIRS_IN_PHASE
 
 
 class Controller:
+    """
+    Define how a controller resets, processes observations, and selects actions.
+    """
     name = "base"
     def reset(self): pass
     def act(self, obs):
@@ -11,6 +18,9 @@ class Controller:
 
 
 class FixedTime(Controller):
+    """
+    When both actions are legal, switch once the current phase reaches its target green time.
+    """
     name = "fixed_time"
 
     def __init__(self, green_times=(45, 10)):
@@ -35,6 +45,10 @@ class FixedTime(Controller):
 
 
 class RuleBased(Controller):
+    """
+    When both actions are legal, switch if the opposing axis 
+        has a larger observed queue and the gap reaches the threshold.
+    """
     name = "rule_based"
 
     def __init__(self, threshold=2):
@@ -53,11 +67,9 @@ class RuleBased(Controller):
         queues = obs["queue_observation"]
 
         current_queue = sum(queues[direction] for direction in DIRS_IN_PHASE[phase])
-
         other_queue = sum(queues[direction] for direction in DIRS_IN_PHASE[1 - phase])
 
         difference = other_queue - current_queue
-
         if difference > 0 and difference >= self.threshold:
             return ACTION_SWITCH
 
@@ -65,6 +77,9 @@ class RuleBased(Controller):
 
 
 def run_episode(env, controller, scenario) -> dict:
+    """
+    Run one scenario and return episode metrics and per-step logs.
+    """
     controller.reset()
     obs = controller.observe(env.reset(scenario))
 

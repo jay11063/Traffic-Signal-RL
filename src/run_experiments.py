@@ -1,3 +1,9 @@
+"""
+Evaluate baseline and Q learning policies.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 import argparse
 import csv
 import json
@@ -13,14 +19,24 @@ from .scenario import build_scenario_pairs, with_disruption
 
 
 def build_controllers(cfg):
+    """
+    Yield (name, training_seed, controller) for each policy.
+
+    Baselines use None for the training seed. Each Q-learning controller loads the table 
+        for its training seed and runs with exploration disabled.
+    """
+
     yield "FixedTime", None, FixedTime((45, 10))
     yield "RuleBased", None, RuleBased(threshold=5)
 
     for variant in ("current", "history"):
         for training_seed in (0, 1, 2):
+
+            # History adds two axis trends to the eight fields in the current state.
             if variant == "history":
                 agent = HistoryQLearning(cfg, epsilon=0.0, seed=0)
                 state_length = 10
+
             else:
                 agent = QLearning(epsilon=0.0, seed=0, queue_edges=cfg.queue_edges())
                 state_length = 8
@@ -28,6 +44,7 @@ def build_controllers(cfg):
             folder = policy_folder(cfg.max_observable(), variant == "history")
             path = folder / f"q_table_seed_{training_seed}.json"
             agent.q_table = load_q_table(path)
+
             if not agent.q_table or any(len(s) != state_length for s in agent.q_table):
                 raise ValueError(f"Unexpected Q-table format in {path}")
 
@@ -35,16 +52,22 @@ def build_controllers(cfg):
 
 
 def main(split, k=7):
+    """
+    Evaluate all policies on the selected split and save one row per episode.
+
+    Write episode metrics to episodes.csv and episodes.json, then print each policy's mean wait for normal and disrupted traffic.
+    """
+
     cfg = config_for_k(k)
     seeds = VALIDATION_SCENARIO_SEEDS if split == "validation" else TEST_SCENARIO_SEEDS
     scenarios = build_scenario_pairs(cfg, seeds)
     rows = []
 
+    # Keep the test arrivals, affected direction, start time, and capacity factor.
+    # Change only the disruption duration to 600 seconds.
     if split == "duration_600s":
         longer_disruptions = []
-        for normal, original in zip(
-            scenarios["normal"], scenarios["disrupted"], strict=True
-        ):
+        for normal, original in zip(scenarios["normal"], scenarios["disrupted"], strict=True):
             (incident,) = original.disruptions
             direction, start, _, alpha = incident
             longer = with_disruption(normal, direction, start, 600, alpha)
@@ -94,7 +117,7 @@ def main(split, k=7):
     print(f"Saved {len(rows)} episode results to {output_dir}")
     print(f"Runs with unfinished vehicles: {sum(r['remaining'] > 0 for r in rows)}")
 
-    # Print one line per policy so the validation output can be checked against the README.
+    # Average episode means within each condition, keeping training seeds separate.
     for name, training_seed in dict.fromkeys((r["controller"], r["agent_seed"]) for r in rows):
         values = []
         for condition in ("normal", "disrupted"):

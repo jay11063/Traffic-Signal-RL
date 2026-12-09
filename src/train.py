@@ -1,3 +1,7 @@
+"""
+Train and validate tabular Q-learning agents with or without departure history.
+"""
+
 import numpy as np
 import csv
 from dataclasses import replace
@@ -20,6 +24,13 @@ def build_validation_scenarios(cfg):
 
 
 def evaluate_checkpoint(cfg, agent, scenarios, episode):
+    """
+    Evaluate the current Q-table with exploration disabled.
+
+    For each traffic condition, return the episode number, condition name, and 
+        average of the scenario mean waits for completed vehicles, in seconds.
+    """
+
     if isinstance(agent, HistoryQLearning):
         evaluator = HistoryQLearning(cfg, epsilon=0.0, seed=0)
     else:
@@ -29,11 +40,13 @@ def evaluate_checkpoint(cfg, agent, scenarios, episode):
 
     rows = []
     for condition, condition_scenarios in scenarios.items():
+        # Collect one mean wait per scenario, using only vehicles that completed their trip
         waits = []
         for scenario in condition_scenarios:
             result = run_episode(IntersectionEnv(cfg), evaluator, scenario)
             waits.append(result["metrics"]["mean_wait_completed"])
 
+        # Average the scenario means for this condition, giving each scenario equal weight
         rows.append((episode, condition, mean(waits)))
 
     return rows
@@ -49,11 +62,19 @@ def main(
     k=7,
     history_length=None,
 ):
+    """
+    Train one agent on alternating normal and disrupted episodes.
+
+    Evaluate the agent before training and at validation checkpoints.
+    Save the validation curve as a CSV file and return the trained agent.
+    """
+
     cfg = config_for_k(k)
     if history_length is not None:
         if not use_history or history_length < 2:
             raise ValueError("A history window requires a history agent and at least two intervals")
         cfg = replace(cfg, history_length=history_length)
+
     env = IntersectionEnv(cfg)
     agent_options = dict(
         learning_rate=learning_rate,
@@ -61,6 +82,7 @@ def main(
         epsilon=EPSILON_START,
         seed=agent_seed,
     )
+
     if use_history:
         agent = HistoryQLearning(cfg, **agent_options)
     else:
@@ -70,16 +92,18 @@ def main(
     seeds = all_seeds if episode_limit is None else all_seeds[:episode_limit]
 
     validation_scenarios = build_validation_scenarios(cfg)
+    # Record the untrained policy as the first point on the learning curve.
     curve_rows = evaluate_checkpoint(cfg, agent, validation_scenarios, episode=0)
 
     for index, seed in enumerate(seeds):
-        # Episode index 0 starts at 0.20. Index 1999 ends at 0.02.
+        # Short runs use the same epsilon values as the first episodes of a full run.
         progress = index / (len(all_seeds) - 1)
         agent.epsilon = EPSILON_START + (EPSILON_END - EPSILON_START) * progress
 
         scenario = make_scenario(seed, cfg)
         condition = "normal"
 
+        # Disrupt every second episode using a random stream separate from arrivals.
         if index % 2 == 1:
             disruption_rng = np.random.default_rng([seed, 1])
             scenario = sample_disruption(scenario, disruption_rng)
@@ -111,6 +135,7 @@ def main(
 
 
 def policy_folder(k, use_history):
+    """Return the default output directory for k and agent type."""
     if k == 7:
         return Path("results/history") if use_history else Path("results")
 
@@ -119,6 +144,7 @@ def policy_folder(k, use_history):
 
 
 def run_training_seeds(learning_rate=0.10, output_dir=None, use_history=False, k=7):
+    """Train agents with seeds 0, 1, and 2. Save each validation curve and q-table."""
     output_dir = Path(output_dir) if output_dir is not None else policy_folder(k, use_history)
 
     for agent_seed in (0, 1, 2):

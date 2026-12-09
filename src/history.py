@@ -1,3 +1,7 @@
+"""
+Determine whether the previous interval is valid for trend calculation and compute per-axis departure trends.
+"""
+
 from .config import DIRS_IN_PHASE
 
 

@@ -1,3 +1,13 @@
+"""
+Summarize saved test episodes as Markdown tables for normal and disrupted traffic.
+
+Read episodes.csv and check that each policy ran once per expected scenario and condition. 
+Average waiting-time and queue metrics across scenarios for each policy.
+For Q-learning, also report the mean and sample standard deviation across the three training-seed averages.
+
+I used LLM to write parts of the functions in this file.
+"""
+
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -63,20 +73,14 @@ def main(k=7, split="test"):
                 if len(episodes) != len(expected_seeds) or actual_seeds != expected_seeds:
                     raise ValueError(f"Incomplete or duplicate runs: {controller}, {seed}, {condition}")
 
-                values = [
-                    mean(float(row[metric]) for row in episodes)
-                    for metric in METRICS
-                ]
+                values = [mean(float(row[metric]) for row in episodes) for metric in METRICS]
                 seed_values.append(values)
 
                 cells = " | ".join(f"{value:.2f}" for value in values)
                 print(f"| {label} | {seed or '—'} | {cells} |")
 
             if len(seeds) > 1:
-                cells = " | ".join(
-                    f"{mean(column):.2f} ± {stdev(column):.2f}"
-                    for column in zip(*seed_values)
-                )
+                cells = " | ".join(f"{mean(column):.2f} ± {stdev(column):.2f}" for column in zip(*seed_values))
                 print(f"| **{label}** | **Mean ± SD** | {cells} |")
 
     unfinished_runs = sum(int(row["remaining"]) > 0 for row in rows)

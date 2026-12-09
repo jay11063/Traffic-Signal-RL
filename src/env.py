@@ -84,6 +84,7 @@ class IntersectionEnv:
             self.service_credit = [0.0, 0.0, 0.0, 0.0]
 
         else:
+            # Get the green directions and the capacity multiplier for each approach.
             alpha = self.scenario.alpha_at(self.t)
             green_directions = DIRS_IN_PHASE[self.phase]
 
@@ -94,20 +95,19 @@ class IntersectionEnv:
                     self.service_credit[direction] = 0.0
                     continue
 
+                # Accumulate fractional capacity until a whole vehicle can pass.
                 capacity = (self.cfg.nominal_capacity() * alpha[direction])
-
                 self.service_credit[direction] += capacity
-
                 available = math.floor(self.service_credit[direction] + 1e-9)
-
                 passed = min(len(queue), available)
 
+                # Serve vehicles in arrival order and record how long each one waited.
                 for _ in range(passed):
                     arrival_time = queue.popleft()
-
                     waiting_time = self.t - arrival_time
                     self.wait_times.append(waiting_time)
 
+                # Keep unused credit only while vehicles are waiting, and count departures.
                 self.service_credit[direction] = max(0.0, self.service_credit[direction] - passed)
 
                 if not queue:
