@@ -1,6 +1,6 @@
-from .config import Config, PHASE_NS, PHASE_EW
-from .history import DECREASING, MAINTAINING, INCREASING, UNAVAILABLE
-from .q_learning import HistoryQLearning
+from ..config import Config, PHASE_NS, PHASE_EW
+from ..history import DECREASING, MAINTAINING, INCREASING, UNAVAILABLE
+from ..q_learning import HistoryQLearning
 
 
 def obs(phase, time, departures):

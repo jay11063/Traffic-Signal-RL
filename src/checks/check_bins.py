@@ -3,11 +3,11 @@ from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 
-from .config import Config, DIRECTION, N, S, E, W, VALIDATION_SCENARIO_SEEDS
-from .controllers import FixedTime, RuleBased
-from .env import IntersectionEnv
-from .q_learning import bin_index
-from .scenario import build_scenario_pairs
+from ..config import Config, DIRECTION, N, S, E, W, VALIDATION_SCENARIO_SEEDS
+from ..controllers import FixedTime, RuleBased
+from ..env import IntersectionEnv
+from ..q_learning import bin_index
+from ..scenario import build_scenario_pairs
 
 
 def collect_observations(cfg, controller, scenario):

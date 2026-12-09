@@ -34,8 +34,8 @@ Each command trains three agents for 2,000 episodes each. At K = 7, the current 
 | `python -m src.plots.plot_k7_results` | Waiting-time comparison and two incident figures in the K = 7 test folder. Reads the episode CSV and replays the selected incident. |
 | `python -m src.analysis.analyze_saturation --k 7` | Replays the saved policies and writes saturation rates and a figure. Also accepts K = 3 or 14. |
 | `python -m src.plots.plot_learning_curve` | Plots the default saved validation curves. |
-| `python -m src.check_disruption` and `python -m src.check_history` | Check paired arrivals and disruption sampling, then trend boundaries and episode reset. |
-| `python -m src.check_bins` | Regenerates the K = 7 validation bin counts in `validation/bin_counts.csv`. |
+| `python -m src.checks.check_disruption` and `python -m src.checks.check_history` | Check paired arrivals and disruption sampling, then trend boundaries and episode reset. |
+| `python -m src.checks.check_bins` | Regenerates the K = 7 validation bin counts in `validation/bin_counts.csv`. |
 | `python -m src.plots.plot_bin_counts` | Draws the bin occupancy heatmap from the validation bin counts. |
 | `python -m src.DeltaW` | Prints the validation waiting increments used to choose the reward scale. |
 | `python -m experiments.rule_thresholds` | Sweeps thresholds on validation and evaluates the selected rules on the original test seeds. |
