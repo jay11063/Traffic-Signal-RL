@@ -37,7 +37,7 @@ At K = 3, History's relatively small disruption increase starts from a normal wa
 
 K = 3 was especially sensitive to the training seed. Between episodes 1,900 and 2,000, History's normal validation wait rose from 15.02 to 119.83 s for agent seed 0 and from 53.81 to 185.47 s for seed 1. Every comparison used the final checkpoint. [K = 3 history curves](../results/k3/history/)
 
-K = 7 and 14 gave the same queue bin to every count of five or more. All six matched Q-table pairs were byte-identical, so those caps provide one distinct RL comparison. RuleBased uses the clipped counts directly, which lets its decisions differ across the two caps.
+K = 7 and 14 gave the same queue bin to every count of five or more. All six matched Q-table pairs were byte-identical, so those caps provide one distinct RL comparison. RuleBased uses the clipped counts directly, which lets its decisions differ across the two caps. In the [RuleBased threshold sensitivity experiment](#rulebased-threshold-sensitivity), selecting a threshold for each cap changed which cap had the lowest mean wait under disruption from K = 3 to K = 7.
 
 ### Where did the detector lose information?
 
