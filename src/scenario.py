@@ -24,7 +24,7 @@ class Scenario:
 
     def  alpha_at(self, t):
         """
-        Return alpha in all directions at time t
+        Return the remaining capacity multiplier for each approach at time t
         """
         alpha = [1.0 for _ in range(4)]
 
@@ -78,14 +78,14 @@ def make_scenario(seed, cfg, base=BASE_ARRIVAL_RATE,
         # Sample actual vehicle counts randomly with those means
         counts = rng.poisson(rates)
 
-        # Store 4 counts in each directions (N, S, E, W)
+        # Store one count per direction in N, S, E, W order.
         arrivals.append([int(count) for count in counts])
 
     return Scenario(seed=seed, arrivals=arrivals, disruptions=[])
 
 def with_disruption(scenario:Scenario, direction:int, start:int, duration:int, alpha:float) -> Scenario:
     """
-    Return a new Scenario with aone additional disruption while sharing the arrival table.
+    Return a new scenario with one more disruption and the same arrival table.
     """
     new_disruptions = scenario.disruptions.copy()
     new_disruptions.append((direction, start, start+duration, alpha))
@@ -114,6 +114,7 @@ def build_scenario_pairs(cfg, seeds):
     for seed in seeds:
         normal = make_scenario(seed, cfg)
         disrupted = sample_disruption(
+            # Use a separate random stream for disruptions.
             normal, np.random.default_rng([seed, 1])
         )
 
