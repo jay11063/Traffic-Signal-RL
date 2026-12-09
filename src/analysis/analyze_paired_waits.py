@@ -12,6 +12,7 @@ from pathlib import Path
 from statistics import mean
 
 from ..config import TEST_SCENARIO_SEEDS
+from .analyze_saturation import write_csv
 
 
 ROOT = Path("results/experiments")
@@ -77,10 +78,7 @@ def main():
 
     output = ROOT / "paired_waits.csv"
 
-    with output.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv(output, rows)
 
     print(f"Saved {len(rows)} paired scenario rows to {output}")
 

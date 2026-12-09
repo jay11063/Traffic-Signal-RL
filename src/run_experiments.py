@@ -24,6 +24,8 @@ from .q_learning import HistoryQLearning, QLearning, load_q_table
 from .train import policy_folder
 from .scenario import build_scenario_pairs, with_disruption
 
+from .analysis.analyze_saturation import write_csv
+
 
 def build_controllers(cfg):
     """
@@ -116,10 +118,7 @@ def main(split, k=7):
     with (output_dir / "episodes.json").open("w", encoding="utf-8") as file:
         json.dump(rows, file, indent=2, allow_nan=False)
 
-    with (output_dir / "episodes.csv").open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv((output_dir / "episodes.csv"), rows)
 
     print(f"Saved {len(rows)} episode results to {output_dir}")
     print(f"Runs with unfinished vehicles: {sum(r['remaining'] > 0 for r in rows)}")
