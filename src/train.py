@@ -77,7 +77,7 @@ def main(
         progress = index / (len(all_seeds) - 1)
         agent.epsilon = EPSILON_START + (EPSILON_END - EPSILON_START) * progress
 
-        scenario = make_scenario(seed, cfg, base=0.15, peak=0.65)
+        scenario = make_scenario(seed, cfg)
         condition = "normal"
 
         if index % 2 == 1:

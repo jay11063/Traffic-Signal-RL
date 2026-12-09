@@ -25,12 +25,12 @@ For example, full-green counts of 3, 4 and 5 give a change of +2, so the trend i
 | Intersection | One FIFO queue per approach, representing two straight-through lanes. No turns, pedestrians or spillback. |
 | Demand | Poisson arrivals for 1,800 s. Each approach starts at 0.15 vehicles/s. North and south rise to 0.65, plateau and decline over equal thirds. |
 | Signal | 10–60 s green, 3 s all-red clearance. Nominal green capacity is 1 vehicle/s per approach. |
-| Detectors | 25, 50 or 100 m at 7 m per queued vehicle gives K = 3, 7 or 14. |
+| Detectors | The simulator caps the observed queue on each approach at K = 3, 7 or 14 vehicles. These caps correspond to detection ranges of 25, 50 and 100 m, respectively, assuming 7 m per queued vehicle and rounding down. |
 | Disruption | One random approach, start 450–900 s, duration 150–450 s and remaining capacity multiplier 0.4–0.6. |
 | Reward | Negative total wait added during the decision interval, in vehicle-seconds, divided by 200. True waiting is available for training and evaluation. |
 | End of episode | Up to 900 s after arrivals stop to drain remaining queues. Report completed-vehicle mean and p95 wait, maximum queue per approach and unfinished vehicle count. |
 
-See [config.py](../src/config.py) for the settings. A vehicle that leaves on its arrival tick waits zero seconds. Peak queues are measured after arrivals and before discharge. Each episode's p95 is computed over completed vehicles, then averaged across scenarios.
+[config.py](../src/config.py) defines the default arrival rates and disruption ranges. In [scenario.py](../src/scenario.py), `make_scenario()` uses those rates by default, and `sample_disruption()` draws the disruption start time, duration and capacity multiplier from those ranges. A vehicle that leaves on its arrival tick waits zero seconds. Peak queues are measured after arrivals and before discharge. Each episode's p95 is computed over completed vehicles, then averaged across scenarios.
 
 The model uses the FHWA approximation of 1,800 vehicles per hour of green per lane. Dividing by 3,600 gives 0.5 vehicles/s per lane, or 1.0 vehicle/s for a green approach with two lanes. [FHWA Traffic Signal Timing Manual, Chapter 3](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm)
 
